@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Advanced Analytics
+{% endblock %}
+
+{% block content %}
+<style>
+    /* Sleek Glass Panel Aesthetic */
+    .glass-panel {
+        background: linear-gradient(145deg, rgba(33, 37, 41, 0.8), rgba(26, 29, 32, 0.9));
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    .chart-header {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 600;
+        color: #aab0b6;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="container-fluid mt-4 mb-5">
+    
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="display-6 fw-bold text-white mb-0">Visitor Analytics</h2>
+            <p class="text-secondary mb-0">In-depth graphical overview of facility traffic</p>
+        </div>
+        <button onclick="window.print()" class="btn btn-outline-info px-4 fw-bold shadow-sm" style="letter-spacing: 1px;">
+            Export Report
+        </button>
+    </div>
+
+    <!-- Charts Grid (2x2 Layout) -->
+    <div class="row g-4">
+        
+        <!-- 1. Smooth Area/Line Chart (Traffic Over Week) -->
+        <div class="col-lg-8">
+            <div class="glass-panel p-4 h-100">
+                <div class="chart-header text-primary">
+                    <i class="bi bi-activity"></i> Weekly Traffic Volume
+                </div>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="weeklyTrafficChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Doughnut Chart (Visitor Types) -->
+        <div class="col-lg-4">
+            <div class="glass-panel p-4 h-100">
+                <div class="chart-header text-success">
+                    <i class="bi bi-pie-chart"></i> Visitor Categories
+                </div>
+                <div class="chart-container d-flex justify-content-center" style="height: 350px;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Neon Bar Chart (Peak Hours) -->
+        <div class="col-lg-6">
+            <div class="glass-panel p-4 h-100">
+                <div class="chart-header text-warning">
+                    <i class="bi bi-bar-chart"></i> Peak Entry Hours
+                </div>
+                <div class="chart-container">
+                    <canvas id="peakHoursChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. High-Tech Radar Chart (Department Visits) -->
+        <div class="col-lg-6">
+            <div class="glass-panel p-4 h-100">
+                <div class="chart-header" style="color: #8a2be2;">
+                    <i class="bi bi-radar"></i> Department Distribution
+                </div>
+                <div class="chart-container">
+                    <canvas id="departmentRadarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Charts Initialization Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    
+    // Global Dark Theme Settings for Chart.js
+    Chart.defaults.color = '#aab0b6';
+    Chart.defaults.font.family = 'system-ui, -apple-system, sans-serif';
+    const gridColor = 'rgba(255, 255, 255, 0.05)';
+    const tooltipConfig = {
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        padding: 12,
+        cornerRadius: 8,
+        boxPadding: 6
+    };
+
+    // ---------------------------------------------------------
+    // 1. Weekly Traffic (Smooth Area Line Chart with Gradient)
+    // ---------------------------------------------------------
+    const ctxWeekly = document.getElementById('weeklyTrafficChart').getContext('2d');
+    
+    // Create a cool glowing gradient for the line chart fill
+    let gradientBlue = ctxWeekly.createLinearGradient(0, 0, 0, 400);
+    gradientBlue.addColorStop(0, 'rgba(13, 110, 253, 0.5)'); // Bright blue top
+    gradientBlue.addColorStop(1, 'rgba(13, 110, 253, 0.0)'); // Transparent bottom
+
+    new Chart(ctxWeekly, {
+        type: 'line',
+        data: {
+            labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            datasets: [{
+                label: 'Total Visitors',
+                data: [120, 190, 150, 220, 180, 60, 40],
+                borderColor: '#0d6efd',
+                backgroundColor: gradientBlue,
+                borderWidth: 3,
+                pointBackgroundColor: '#0d6efd',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#0d6efd',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.4, // Makes the line wavy and smooth
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: tooltipConfig },
+            scales: {
+                y: { grid: { color: gridColor }, beginAtZero: true },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // ---------------------------------------------------------
+    // 2. Visitor Categories (Doughnut Chart)
+    // ---------------------------------------------------------
+    const ctxCategory = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctxCategory, {
+        type: 'doughnut',
+        data: {
+            labels: ['Contractors', 'Interviewees', 'Deliveries', 'Clients', 'VIPs'],
+            datasets: [{
+                data: [35, 15, 25, 20, 5],
+                backgroundColor: ['#0d6efd', '#20c997', '#ffc107', '#ff6b6b', '#8a2be2'],
+                borderColor: '#1a1d20',
+                borderWidth: 3,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%', // Sleek thin ring
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } },
+                tooltip: tooltipConfig
+            }
+        }
+    });
+
+    // ---------------------------------------------------------
+    // 3. Peak Entry Hours (Neon Bar Chart)
+    // ---------------------------------------------------------
+    const ctxPeak = document.getElementById('peakHoursChart').getContext('2d');
+    new Chart(ctxPeak, {
+        type: 'bar',
+        data: {
+            labels: ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM'],
+            datasets: [{
+                label: 'Check-ins',
+                data: [15, 45, 60, 30, 25, 40, 35, 20, 10],
+                backgroundColor: 'rgba(32, 201, 151, 0.2)',
+                borderColor: '#20c997',
+                borderWidth: 2,
+                borderRadius: 6, // Rounded tops on the bars
+                hoverBackgroundColor: '#20c997'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: tooltipConfig },
+            scales: {
+                y: { grid: { color: gridColor }, beginAtZero: true },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // ---------------------------------------------------------
+    // 4. Department Distribution (High-Tech Radar Chart)
+    // ---------------------------------------------------------
+    const ctxRadar = document.getElementById('departmentRadarChart').getContext('2d');
+    new Chart(ctxRadar, {
+        type: 'radar',
+        data: {
+            labels: ['HR', 'IT / Tech', 'Finance', 'Operations', 'Executive', 'Sales'],
+            datasets: [{
+                label: 'Visits per Department',
+                data: [65, 90, 45, 80, 30, 55],
+                backgroundColor: 'rgba(138, 43, 226, 0.2)', // Purple tint
+                borderColor: '#8a2be2',
+                pointBackgroundColor: '#8a2be2',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#8a2be2',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: tooltipConfig },
+            scales: {
+                r: {
+                    angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                    pointLabels: { color: '#aab0b6', font: { size: 12 } },
+                    ticks: { display: false, max: 100, min: 0 }
+                }
+            }
+        }
+    });
+
+});
+</script>
+{% endblock %}

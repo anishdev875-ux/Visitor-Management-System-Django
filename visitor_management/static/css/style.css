@@ -1,0 +1,276 @@
+/* ==========================
+   Visitor Pass
+========================== */
+
+body{
+    background:#eef2f7;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+}
+
+/* Card */
+
+.pass-card{
+
+    max-width:700px;
+
+    margin:40px auto;
+
+    background:#fff;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.2);
+
+}
+
+/* Header */
+
+.pass-header{
+
+    background:linear-gradient(135deg,#0d6efd,#6610f2);
+
+    color:#fff;
+
+    text-align:center;
+
+    padding:25px;
+
+}
+
+.pass-header h2{
+
+    margin:0;
+
+    font-size:32px;
+
+    font-weight:bold;
+
+    letter-spacing:1px;
+
+}
+
+.pass-header p{
+
+    margin-top:8px;
+
+    opacity:.9;
+
+}
+
+/* Body */
+
+.pass-body{
+
+    padding:30px;
+
+}
+
+/* Visitor Name */
+
+.visitor-name{
+
+    font-size:30px;
+
+    font-weight:bold;
+
+    color:#0d6efd;
+
+    text-align:center;
+
+    margin-bottom:25px;
+
+}
+
+/* Details */
+
+.pass-details{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:15px;
+
+}
+
+.detail-box{
+
+    background:#f8f9fa;
+
+    padding:15px;
+
+    border-left:5px solid #0d6efd;
+
+    border-radius:10px;
+
+}
+
+.detail-title{
+
+    font-size:13px;
+
+    color:#6c757d;
+
+    text-transform:uppercase;
+
+}
+
+.detail-value{
+
+    font-size:18px;
+
+    font-weight:600;
+
+    color:#212529;
+
+}
+
+/* Status */
+
+.status{
+
+    display:inline-block;
+
+    padding:8px 20px;
+
+    border-radius:30px;
+
+    font-weight:bold;
+
+    color:white;
+
+}
+
+.approved{
+
+    background:#198754;
+
+}
+
+.pending{
+
+    background:#ffc107;
+
+    color:#000;
+
+}
+
+.rejected{
+
+    background:#dc3545;
+
+}
+
+/* QR Section */
+
+.qr-section{
+
+    text-align:center;
+
+    margin-top:30px;
+
+}
+
+.qr-section img{
+
+    border:8px solid white;
+
+    border-radius:15px;
+
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+
+}
+
+.qr-text{
+
+    margin-top:10px;
+
+    color:#6c757d;
+
+}
+
+/* Buttons */
+
+.pass-buttons{
+
+    margin-top:30px;
+
+    text-align:center;
+
+}
+
+.pass-buttons .btn{
+
+    margin:5px;
+
+    padding:12px 30px;
+
+    font-size:17px;
+
+    border-radius:30px;
+
+}
+
+/* Footer */
+
+.pass-footer{
+
+    background:#212529;
+
+    color:white;
+
+    text-align:center;
+
+    padding:15px;
+
+    font-size:14px;
+
+}
+
+/* Watermark */
+
+.watermark{
+
+    position:absolute;
+
+    top:50%;
+
+    left:50%;
+
+    transform:translate(-50%,-50%) rotate(-30deg);
+
+    font-size:90px;
+
+    color:rgba(13,110,253,.05);
+
+    font-weight:bold;
+
+    pointer-events:none;
+
+}
+
+/* Responsive */
+
+@media(max-width:768px){
+
+.pass-details{
+
+grid-template-columns:1fr;
+
+}
+
+.pass-card{
+
+margin:15px;
+
+}
+
+.visitor-name{
+
+font-size:24px;
+
+}
+
+}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Home - Dashboard
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section (Correctly placed at the top) -->
+<div class="row align-items-center mb-5 mt-4">
+    <div class="col-md-7">
+        <h1 class="display-4 fw-bold text-white mb-3">Visitor Management</h1>
+        <p class="lead text-secondary">
+            Monitor live traffic, manage approvals, and track campus security all in one place.
+        </p>
+    </div>
+    <div class="col-md-5 text-md-end mt-4 mt-md-0 d-flex justify-content-md-end gap-3 flex-wrap">
+        
+        <!-- NEW: Analytics Quick Action -->
+        <a href="{% url 'analytics' %}" class="btn btn-outline-info btn-lg px-4 py-3 text-uppercase fw-bold" style="letter-spacing: 1px;">
+            <i class="bi bi-bar-chart-fill"></i> Analytics
+        </a>
+
+        <!-- Existing Register Button -->
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg shadow-lg px-4 py-3 text-uppercase fw-bold" style="letter-spacing: 1px;">
+            + Register
+        </a>
+
+    </div>
+</div>
+
+<!-- Quick Stats Row -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <!-- Neumorphic Dark Card Styling -->
+        <div class="card h-100 border-0" style="background: linear-gradient(145deg, #2a2d32, #1a1d20); box-shadow: 5px 5px 15px rgba(0,0,0,0.4), -5px -5px 15px rgba(255,255,255,0.02);">
+            <div class="card-body p-4">
+                <h6 class="text-uppercase text-muted fw-bold mb-3">Total Today</h6>
+                <h2 class="display-5 text-white fw-bold mb-0">142</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0" style="background: linear-gradient(145deg, #2a2d32, #1a1d20); box-shadow: 5px 5px 15px rgba(0,0,0,0.4), -5px -5px 15px rgba(255,255,255,0.02);">
+            <div class="card-body p-4">
+                <h6 class="text-uppercase text-muted fw-bold mb-3">Active on Site</h6>
+                <h2 class="display-5 text-success fw-bold mb-0">28</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0" style="background: linear-gradient(145deg, #2a2d32, #1a1d20); box-shadow: 5px 5px 15px rgba(0,0,0,0.4), -5px -5px 15px rgba(255,255,255,0.02);">
+            <div class="card-body p-4">
+                <h6 class="text-uppercase text-muted fw-bold mb-3">Pending Alerts</h6>
+                <h2 class="display-5 text-warning fw-bold mb-0">3</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- Line Chart for Traffic -->
+    <div class="col-lg-8">
+        <div class="card bg-dark border-secondary h-100 shadow-lg">
+            <div class="card-header border-secondary bg-transparent pt-4 pb-2">
+                <h5 class="text-white mb-0">Hourly Traffic Flow</h5>
+            </div>
+            <div class="card-body" style="position: relative; height: 350px;">
+                <canvas id="trafficGraph"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Doughnut Chart for Visitor Type -->
+    <div class="col-lg-4">
+        <div class="card bg-dark border-secondary h-100 shadow-lg">
+            <div class="card-header border-secondary bg-transparent pt-4 pb-2">
+                <h5 class="text-white mb-0">Visitor Categories</h5>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center" style="position: relative; height: 350px;">
+                <canvas id="categoryGraph"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Script (Unbroken) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Apply global dark theme settings to Chart.js
+        Chart.defaults.color = '#aab0b6';
+        Chart.defaults.font.family = 'system-ui, -apple-system, sans-serif';
+
+        // 1. Traffic Flow Line Chart
+        const ctxTraffic = document.getElementById('trafficGraph').getContext('2d');
+        new Chart(ctxTraffic, {
+            type: 'line',
+            data: {
+                labels: ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM'],
+                datasets: [{
+                    label: 'Entries',
+                    data: [5, 22, 34, 45, 28, 15, 30, 18], // Placeholder data
+                    borderColor: '#0d6efd',
+                    backgroundColor: 'rgba(13, 110, 253, 0.15)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#0d6efd',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#0d6efd',
+                    tension: 0.4, // Creates smooth, cool-looking curves
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        beginAtZero: true
+                    },
+                    x: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                    }
+                }
+            }
+        });
+
+        // 2. Categories Doughnut Chart
+        const ctxCategory = document.getElementById('categoryGraph').getContext('2d');
+        new Chart(ctxCategory, {
+            type: 'doughnut',
+            data: {
+                labels: ['Contractors', 'Interviewees', 'Deliveries', 'Guests'],
+                datasets: [{
+                    data: [40, 15, 25, 20], // Placeholder data
+                    backgroundColor: ['#0d6efd', '#6f42c1', '#ffc107', '#20c997'],
+                    borderWidth: 0,
+                    hoverOffset: 8 // Makes segments pop out when hovered
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%', // Makes the donut ring thinner and sleeker
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, usePointStyle: true }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

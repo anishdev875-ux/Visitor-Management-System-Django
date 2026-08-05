@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Visitor Details
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<div class="card shadow-lg border-0">
+
+    <div class="card-header bg-primary text-white">
+
+        <h2 class="mb-0">
+            Visitor Details
+        </h2>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <!-- Visitor Photo -->
+
+            <div class="col-md-4 text-center">
+
+                {% if visitor.photo %}
+
+                    <img src="{{ visitor.photo.url }}"
+                         class="img-thumbnail rounded-circle shadow"
+                         width="220"
+                         height="220">
+
+                {% else %}
+
+                    <img src="{% static 'images/default-user.png' %}"
+                         class="img-thumbnail rounded-circle shadow"
+                         width="220"
+                         height="220">
+
+                {% endif %}
+
+                <h3 class="mt-3">
+
+                    {{ visitor.name }}
+
+                </h3>
+
+                {% if visitor.status == "Approved" %}
+
+                    <span class="badge bg-success fs-6">
+                        Approved
+                    </span>
+
+                {% elif visitor.status == "Pending" %}
+
+                    <span class="badge bg-warning text-dark fs-6">
+                        Pending
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-danger fs-6">
+                        Rejected
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Visitor Details -->
+
+            <div class="col-md-8">
+
+                <table class="table table-bordered">
+
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ visitor.email }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Phone</th>
+                        <td>{{ visitor.phone }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Age</th>
+                        <td>{{ visitor.age }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Gender</th>
+                        <td>{{ visitor.gender }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Address</th>
+                        <td>{{ visitor.address }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Aadhaar</th>
+                        <td>{{ visitor.aadhar_number }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>PAN</th>
+                        <td>{{ visitor.pan_number }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Purpose</th>
+                        <td>{{ visitor.purpose }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Host</th>
+                        <td>{{ visitor.whom_to_meet }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Visit Date</th>
+                        <td>{{ visitor.visit_date }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Check In</th>
+                        <td>
+
+                            {{ visitor.check_in|default:"--" }}
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Check Out</th>
+                        <td>
+
+                            {{ visitor.check_out|default:"--" }}
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Duration</th>
+                        <td>
+
+                            {% if visitor.duration %}
+
+                                {{ visitor.duration }}
+
+                            {% else %}
+
+                                --
+
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Current Status</th>
+
+                        <td>
+
+                            {% if visitor.current_status == "Inside" %}
+
+                                <span class="badge bg-success">
+
+                                    Inside
+
+                                </span>
+
+                            {% elif visitor.current_status == "Exited" %}
+
+                                <span class="badge bg-secondary">
+
+                                    Exited
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    Not Arrived
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+                        <th>Created At</th>
+                        <td>{{ visitor.created_at }}</td>
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card-footer text-center">
+
+        {% if visitor.status == "Approved" %}
+
+        <a href="{% url 'visitor_pass' visitor.id %}"
+           class="btn btn-primary">
+
+            QR Visitor Pass
+
+        </a>
+
+        {% endif %}
+
+        <a href="{% url 'update_visitor' visitor.id %}"
+           class="btn btn-warning">
+
+            Edit
+
+        </a>
+
+        <a href="{% url 'visitor_list' %}"
+           class="btn btn-secondary">
+
+            Back
+
+        </a>
+
+    </div>
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Visitor Pass - {{ visitor.name }}
+{% endblock %}
+
+{% block content %}
+<style>
+    /* -----------------------------------
+       SCREEN STYLES (Dark, Moody, High-Tech)
+       ----------------------------------- */
+    .pass-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding: 2rem 0;
+    }
+
+    .id-card {
+        background: linear-gradient(145deg, #1e2126, #15171a);
+        width: 100%;
+        max-width: 420px;
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        position: relative;
+        overflow: hidden;
+        color: #e9ecef;
+    }
+
+    /* Holographic / Glowing Top Bar */
+    .id-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background: linear-gradient(90deg, #0d6efd, #20c997, #0d6efd);
+        background-size: 200% 100%;
+        animation: gradientMove 3s linear infinite;
+    }
+
+    @keyframes gradientMove {
+        0% { background-position: 100% 0; }
+        100% { background-position: -100% 0; }
+    }
+
+    .card-header-custom {
+        text-align: center;
+        padding: 1.5rem 1rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .photo-container {
+        position: relative;
+        display: inline-block;
+        margin-top: -10px;
+    }
+
+    .visitor-photo {
+        border: 3px solid #0d6efd;
+        box-shadow: 0 0 20px rgba(13, 110, 253, 0.3);
+        object-fit: cover;
+        background-color: #212529;
+    }
+
+    .detail-label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #6c757d;
+        margin-bottom: 2px;
+    }
+
+    .detail-value {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .qr-box {
+        background: #fff; /* White bg required for QR scanning */
+        padding: 10px;
+        border-radius: 8px;
+        display: inline-block;
+        border: 2px solid rgba(255,255,255,0.1);
+    }
+
+    /* Glowing Badge for Status */
+    .status-badge {
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 0.8rem;
+    }
+    .status-approved { background: rgba(32, 201, 151, 0.1); color: #20c997; border: 1px solid #20c997; box-shadow: 0 0 15px rgba(32, 201, 151, 0.2); }
+    .status-rejected { background: rgba(220, 53, 69, 0.1); color: #dc3545; border: 1px solid #dc3545; box-shadow: 0 0 15px rgba(220, 53, 69, 0.2); }
+    .status-pending { background: rgba(255, 193, 7, 0.1); color: #ffc107; border: 1px solid #ffc107; box-shadow: 0 0 15px rgba(255, 193, 7, 0.2); }
+
+    /* -----------------------------------
+       PRINT STYLES (Clean, Ink-Saving)
+       ----------------------------------- */
+    @media print {
+        body * {
+            visibility: hidden; /* Hide the whole website */
+        }
+        .pass-wrapper, .pass-wrapper * {
+            visibility: visible; /* Show only the pass */
+        }
+        .pass-wrapper {
+            position: absolute;
+            left: 0;
+            top: 0;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+        .id-card {
+            box-shadow: none;
+            border: 2px solid #000;
+            background: #fff !important;
+            color: #000 !important;
+            max-width: 350px;
+            margin: 0;
+        }
+        .id-card::before { display: none; } /* Hide top color bar */
+        .card-header-custom { background: transparent; border-bottom: 1px solid #ccc; }
+        .visitor-photo { border: 2px solid #000; box-shadow: none; }
+        .detail-label { color: #555 !important; }
+        .detail-value { color: #000 !important; }
+        .text-secondary { color: #666 !important; }
+        .qr-box { border: 1px solid #ccc; }
+        .status-badge { box-shadow: none; border-width: 2px; }
+        .pass-buttons { display: none !important; } /* Hide buttons on paper */
+    }
+</style>
+
+<div class="pass-wrapper">
+
+    <!-- The ID Badge -->
+    <div class="id-card mb-4" id="printablePass">
+        
+        <!-- Header -->
+        <div class="card-header-custom">
+            <img src="{% static 'images/logo.png' %}" width="50" class="mb-2 opacity-75" alt="Logo">
+            <h4 class="text-uppercase fw-bold mb-0" style="letter-spacing: 2px;">Visitor Pass</h4>
+            <small class="text-secondary" style="letter-spacing: 1px; font-size: 0.7rem;">AUTHORIZED ACCESS</small>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body p-4">
+            
+            <!-- Photo & Name -->
+            <div class="text-center mb-4">
+                <div class="photo-container mb-3">
+                    {% if visitor.photo %}
+                        <img src="{{ visitor.photo.url }}" class="rounded-circle visitor-photo" width="120" height="120">
+                    {% else %}
+                        <!-- Fallback using a cool initial avatar if no photo is present -->
+                        <img src="https://ui-avatars.com/api/?name={{ visitor.name }}&background=212529&color=0d6efd&size=120" class="rounded-circle visitor-photo" width="120" height="120">
+                    {% endif %}
+                </div>
+                <h3 class="fw-bold mb-1">{{ visitor.name }}</h3>
+                <div class="text-secondary" style="font-family: monospace; font-size: 0.9rem;">ID: #{{ visitor.id|stringformat:"05d" }}</div>
+            </div>
+
+            <!-- Approval Status -->
+            <div class="text-center mb-4">
+                {% if visitor.status == "Approved" %}
+                    <span class="status-badge status-approved">Approved</span>
+                {% elif visitor.status == "Rejected" %}
+                    <span class="status-badge status-rejected">Rejected</span>
+                {% else %}
+                    <span class="status-badge status-pending">Pending</span>
+                {% endif %}
+            </div>
+
+            <!-- Details Grid -->
+            <div class="row g-3 mb-4">
+                <div class="col-6">
+                    <div class="detail-label">Host</div>
+                    <div class="detail-value">{{ visitor.whom_to_meet }}</div>
+                </div>
+                <div class="col-6">
+                    <div class="detail-label">Purpose</div>
+                    <div class="detail-value">{{ visitor.purpose }}</div>
+                </div>
+                <div class="col-6">
+                    <div class="detail-label">Date</div>
+                    <div class="detail-value">{{ visitor.visit_date }}</div>
+                </div>
+                <div class="col-6">
+                    <div class="detail-label">Phone</div>
+                    <div class="detail-value">{{ visitor.phone }}</div>
+                </div>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="text-center mb-4">
+                <div class="qr-box">
+                    <img src="data:image/png;base64,{{ qr_code }}" width="110" alt="QR Code">
+                </div>
+                <p class="text-secondary mt-2 mb-0" style="font-size: 0.7rem; letter-spacing: 1px;">SCAN TO VERIFY</p>
+            </div>
+
+            <!-- Signatures -->
+            <div class="row mt-4 pt-3 border-top border-secondary" style="border-color: rgba(255,255,255,0.1) !important;">
+                <div class="col-6 text-center">
+                    <div style="border-bottom: 1px solid #6c757d; margin: 0 10px 5px; height: 30px;"></div>
+                    <div class="detail-label">Visitor Sign</div>
+                </div>
+                <div class="col-6 text-center">
+                    <div style="border-bottom: 1px solid #6c757d; margin: 0 10px 5px; height: 30px;"></div>
+                    <div class="detail-label">Auth Sign</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Screen-only Buttons (Hidden during print) -->
+    <div class="pass-buttons d-flex gap-3">
+        <a href="{% url 'visitor_list' %}" class="btn btn-outline-secondary px-4">
+            ← Back to List
+        </a>
+        <button onclick="window.print()" class="btn btn-primary px-4 shadow-sm text-uppercase fw-bold" style="letter-spacing: 1px;">
+            🖨 Print Badge
+        </button>
+    </div>
+
+</div>
+{% endblock %}
